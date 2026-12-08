@@ -1,5 +1,5 @@
 use crate::core::kernel::bcs_event::{BcsEventLoop, BcsObject, BcsEvent};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::rc::Rc;
 use std::cell::RefCell;
 
@@ -29,6 +29,11 @@ impl BcsApplication {
             organization_name: String::new(),
             organization_domain: String::new(),
         }
+    }
+
+    // Mirrors QCoreApplication::arguments(): the stored command line.
+    pub fn arguments(&self) -> &[String] {
+        &self.args
     }
 
     pub fn exec(&self) -> i32 {

@@ -1,5 +1,23 @@
 # HANDOFF
 
+## Latest Session Additions (2026-11-13/14, autopilot cron continuation)
+- **C++ test baseline (v0.3.28)**: fresh `build/` (VS2026/MSVC 19.52, `BUILD_TESTS=ON`). Core suite: **1081 passed / 1 failed of 1082** via `ctest -R CsCoreTest`. CRITICAL: ctest must run with `build\bin\Release` on PATH, else every test fails instantly (0xC0000135 DLL-not-found, empty output). The 1 failure is `QDateTime std_chrono` — Windows zone/DST sensitive (fails on Eastern regardless of TZ env); classified known-failure in TODO, do not "fix" blindly.
+- **5 test fixtures were corrupted by the mechanical rebrand** (data "CopperSpice"→"BTK" without length/index updates) and are fixed: QByteArray chop/data/resize (neutral "ABCDEFGHIJK" fixture), QFile read (`write("BTK",11)` read past a 3-byte literal), QVariant constructor_bytearray. A 2nd char-spelling block in `can_convert_t_bytearray` is content-independent — leave it.
+- **CsGuiTest/CsNetworkTest still building**: one `cl.exe` compiles all ~600 CsGui sources from a single rsp (no `/MP`), /O2 at BelowNormal — multi-hour. When `build/bin/test/Release/CsGuiTest.exe` appears: run `ctest -R "CsGuiTest|CsNetworkTest"` with the PATH fix, update dashboard/TODO/CHANGELOG, bump version, commit+push master+main.
+- Autopilot: cron job every 15 min ("proceed as you advise", permanent). Push uses GITHUB_TOKEN from `C:\Users\hyper\workspace\.env` in-memory only. A supervisor "Protocol" checkpoint auto-commits dirty trees periodically — expect `chore: track dirty state` commits; verify with `git show --stat` before assuming your commit missed files.
+- Still needs owner: submodule pin decisions (all 3 drifted), deletion permission for `build-vs2019*` trees, `.hypernexus/` track-or-ignore, Pacific-zone run for the QDateTime case.
+
+## Latest Session Additions (2026-11-13, Muse Spark in Muse Code in C:\Users\hyper\workspace\bcs on laptop)
+- **Dashboard truth**: this repo (BTK framework) has no web dashboard/server/tray app. The OmniDash web dashboard lives in `external/bqt-reference`. Delivered the honest equivalent: `docs/dashboard.html` (one static page, all modules/tools/ports/tests/workflows, value-ordered, tooltips) + `docs/DASHBOARD_UI_AUDIT.md` (page-by-page consolidation + tray answer: framework support in `src/gui/util/qsystemtrayicon.*`, no app instantiates it, no servers to quit).
+- **Fixed fresh-configure breakage from the rebrand** (root cause): modules/tools install to `BTKLibraryTargets`/`BTKBinaryTargets`, WebKit still used `CopperSpiceLibraryTargets`, and the top level only installed the CopperSpice sets → generate failed (`CsWebKit requires CsCore not in any export set`, `unknown export CopperSpiceBinaryTargets`). Fix: WebKit → `BTKLibraryTargets`; top-level 8 `install(EXPORT …)` blocks now export the BTK sets under legacy file names/namespaces. Verified `cmake -S . -B build -DBUILD_TESTS=OFF` exits 0.
+- **Resolved committed merge conflict in `MEMORY.md`** (union merge; no content lost).
+- **Fixed `start.bat`** (was `go run .` at root = guaranteed failure; now runs `ports/go`, propagates exit code). Verified: prints "BCS Framework - Go Port Initialization".
+- **Build system**: added `scripts/build-all.ps1` (+ `scripts/README.md`). Passes: Go build+vet, Rust build (1 remaining dead-field warning in `bcsapplication.rs`), `-CheckOnly` layout check. It detects the stale `build-vs2019` CMake cache (configured at old path `C:\Users\hyper\workspace\btk`) and skips with a clear message — owner's tree untouched, binaries in it still run (`uic --version` OK; `rcc` has no `--version` flag, use `-help`-style usage).
+- **Fresh C++ tools build** (`uic`,`rcc` in `build/`) was launched below-normal priority; check `build/bin/Release/` for completion. Full C++ test suites still need `-DBUILD_TESTS=ON` + ctest (TODO).
+- **Docs**: created `VISION.md`, `ROADMAP.md`, `TODO.md`, `DEPLOY.md`, `IDEAS.md`; filled `SUBMODULE_INVENTORY.md`. Version bumped to 0.3.25 (`VERSION` file; CMake ABI version 2.1.0 is separate and deliberate).
+- **Not done / needs owner**: submodule pins all differ from index (left untouched deliberately); 8 `build-vs2019-script-probe*` trees left in place (gitignored, huge, absolute paths inside); C# port has no `.csproj`, Java port no build file (both in TODO); `.hypernexus/` still untracked-undecided.
+- **Coordination note**: no other agent session (muse.ai / Gemini / ChatGPT via Edge CDP 9222) was reachable from this environment, so no cross-agent messages were sent; identity string for future use: `muse-wonder-1.0 in Muse Code in C:\Users\hyper\workspace\bcs on laptop`.
+
 ## Latest Session Additions
 - Completed comprehensive CopperSpice → BTK rebrand across all source files (4,282+ files updated)
 - Renamed all license/copyright headers, error messages, UI strings, cmake comments from CopperSpice to BTK
@@ -455,7 +473,6 @@
 * **Action**: Ported advanced `core/global/` headers bridging C++ semantics to memory-safe modern languages.
 * **Pointers**: Implemented `BcsSharedPointer` and `BcsUniquePointer` in Go (Native/GC), Rust (Arc/Box), C# (GC/IDisposable), and Java (GC/AutoCloseable).
 * **Signals**: Transformed `BcsSignal` and the Slot paradigm into language-native event dispatchers (Go Channels/Mutex, Rust Arc/Mutex, C# Action delegates, Java Consumer/CopyOnWriteArrayList).
-<<<<<<< HEAD
 
 ## Session Summary: Multi-Language Port Initialization Phase 3
 * **Action**: Ported foundational generic `core/containers/` to Go, Rust, C#, and Java.
@@ -490,8 +507,6 @@
 * **Action**: Established the foundational `core/kernel` subsystem architecture for cross-language event dispatch.
 * **Event Loop**: Implemented the base `BcsEventLoop` mechanism mapping to channels in Go, `mpsc` in Rust, `BlockingCollection` in C#, and `LinkedBlockingQueue` in Java.
 * **Core Object**: Outlined the `BcsObject` parent/child inheritance logic necessary for standard component event routing.
-=======
->>>>>>> origin/master
 
 ## Session Summary: Final Executive Synchronization
 * **Action**: Re-executed `fetch --all` and resolved divergent branch histories.

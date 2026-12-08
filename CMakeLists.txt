@@ -287,7 +287,7 @@ if (WITH_DECLARATIVE)
       string(APPEND BTK_DECLARATIVE_DISABLED_REASON "missing QtScript public headers (for example qscriptengine.h); ")
    endif()
 
-   if (NOT EXISTS "${CMAKE_SOURCE_DIR}/src/scripttools/debugging/qscriptdeclarativeclass_p.h" AND NOT EXISTS "${CMAKE_SOURCE_DIR}/src/script/qscriptdeclarativeclass_p.h")
+   if (NOT EXISTS "${CMAKE_SOURCE_DIR}/src/scripttools/debugging/qscriptdeclarativeclass_p.h" AND NOT EXISTS "${CMAKE_SOURCE_DIR}/src/script/qscriptdeclarativeclass_p.h" AND NOT EXISTS "${CMAKE_SOURCE_DIR}/src/script/bridge/qscriptdeclarativeclass_p.h")
       string(APPEND BTK_DECLARATIVE_DISABLED_REASON "missing qscriptdeclarativeclass_p.h support infrastructure; ")
    endif()
 
@@ -821,6 +821,10 @@ if (BUILD_TESTS)
    add_subdirectory(test/core)
    add_subdirectory(test/gui)
    add_subdirectory(test/network)
+
+   if (WITH_SCRIPT)
+      add_subdirectory(test/script)
+   endif()
 endif()
 
 foreach(component ${BUILD_COMPONENTS})
@@ -940,7 +944,7 @@ endif()
 install(
    # generate cmake files containing rules about linking with BTK libs
 
-   EXPORT CopperSpiceLibraryTargets
+   EXPORT BTKLibraryTargets
    NAMESPACE CopperSpice::
    FILE CopperSpiceLibraryTargets.cmake
    DESTINATION ${PKG_PREFIX_LEGACY}
@@ -948,7 +952,7 @@ install(
 
 if (PKG_PREFIX_LEGACY_ALT)
    install(
-      EXPORT CopperSpiceLibraryTargets
+      EXPORT BTKLibraryTargets
       NAMESPACE CopperSpice::
       FILE CopperSpiceLibraryTargets.cmake
       DESTINATION ${PKG_PREFIX_LEGACY_ALT}
@@ -956,7 +960,7 @@ if (PKG_PREFIX_LEGACY_ALT)
 endif()
 
 install(
-   EXPORT CopperSpiceLibraryTargets
+   EXPORT BTKLibraryTargets
    NAMESPACE CopperSpice::
    FILE CopperSpiceLibraryTargets.cmake
    DESTINATION ${BTK_PKG_PREFIX}
@@ -964,7 +968,7 @@ install(
 
 if (BTK_PKG_PREFIX_ALT)
    install(
-      EXPORT CopperSpiceLibraryTargets
+      EXPORT BTKLibraryTargets
       NAMESPACE CopperSpice::
       FILE CopperSpiceLibraryTargets.cmake
       DESTINATION ${BTK_PKG_PREFIX_ALT}
@@ -973,7 +977,7 @@ endif()
 
 install(
    # generate cmake files containing rules about running BTK binary tools
-   EXPORT CopperSpiceBinaryTargets
+   EXPORT BTKBinaryTargets
    NAMESPACE CopperSpice::
    FILE CopperSpiceBinaryTargets.cmake
    DESTINATION ${PKG_PREFIX_LEGACY}
@@ -981,7 +985,7 @@ install(
 
 if (PKG_PREFIX_LEGACY_ALT)
    install(
-      EXPORT CopperSpiceBinaryTargets
+      EXPORT BTKBinaryTargets
       NAMESPACE CopperSpice::
       FILE CopperSpiceBinaryTargets.cmake
       DESTINATION ${PKG_PREFIX_LEGACY_ALT}
@@ -989,7 +993,7 @@ if (PKG_PREFIX_LEGACY_ALT)
 endif()
 
 install(
-   EXPORT CopperSpiceBinaryTargets
+   EXPORT BTKBinaryTargets
    NAMESPACE CopperSpice::
    FILE CopperSpiceBinaryTargets.cmake
    DESTINATION ${BTK_PKG_PREFIX}
@@ -997,7 +1001,7 @@ install(
 
 if (BTK_PKG_PREFIX_ALT)
    install(
-      EXPORT CopperSpiceBinaryTargets
+      EXPORT BTKBinaryTargets
       NAMESPACE CopperSpice::
       FILE CopperSpiceBinaryTargets.cmake
       DESTINATION ${BTK_PKG_PREFIX_ALT}

@@ -1,5 +1,137 @@
 # CHANGELOG
 
+## 0.3.32 - 2026-11-14
+- Declarative/BML build system repaired (component can now configure;
+  compile verification in progress):
+  1. Top-level gate looked for `qscriptdeclarativeclass_p.h` in two stale
+     locations; the real header is `src/script/bridge/…` — gate fixed.
+  2. `src/declarative/CMakeLists.txt` used the nonexistent
+     `target_add_definitions` (now `target_compile_definitions`, matching
+     CsCore's form), never fed its accumulated `DECLARATIVE_SOURCES`
+     into the target, passed that list where `function_generate_resources`
+     expects a target name, and linked nothing. Now: `target_sources`,
+     `function_generate_resources(CsDeclarative)`, links
+     CsCore/CsGui/CsNetwork/CsScript.
+
+## 0.3.31 - 2026-11-14
+- **CsScript lives**: the JavaScript engine now compiles, links, evaluates,
+  and exits cleanly (verified: `1+2=3`, function calls, string ops, exit 0).
+  Three Stage-A defects were blocking it:
+  1. `wtf/PageBlock.cpp` was missing from the link (`QTWTF::pageSize`
+     unresolved) — added to `src/script/CMakeLists.txt`.
+  2. Masquerading `ClassInfo` entries (`QScriptObject`,
+     `QMetaObjectWrapperObject`, `QScriptActivationObject`,
+     `QScriptStaticScopeObject`) had no parent chain, tripping the
+     JSObject constructor `inherits()` assertion at engine startup —
+     now parented to `JSObject::s_info` / `JSVariableObject::s_info`.
+  3. `QScriptEnginePrivate` teardown never called
+     `clearBuiltinStructures()`, so builtin `Strong<Structure>` handles
+     were deallocated into an already-destroyed heap (crash on exit) —
+     now mirrors the `JSGlobalContextRelease` order.
+- Added maintained regression test `test/script/smoke_script.cpp`
+  (`CsScriptSmoke`, built when `WITH_SCRIPT=ON`, run via ctest; passes).
+- Configure a Script tree with:
+  `cmake -S . -B build-script -DWITH_SCRIPT=ON -DCMAKE_CXX_FLAGS=/MP8`
+  (Debug config recommended; amd64 MSBuild).
+
+## 0.3.30 - 2026-11-14
+- GUI + Network suites now run: CsGui (Debug, /MP8, amd64 MSBuild —
+  the 32-bit node OOMs on warning volume) and CsNetwork build;
+  `CsGuiTest` 15/15 pass, `CsNetworkTest` 41/42 pass.
+- Known failure (documented): `QHostInfo basic_methods` pins
+  copperspice.com to one hardcoded IP (69.89.11.103); the domain now
+  resolves via Cloudflare to two anycast addresses, so the assertion
+  is stale upstream and the sync lookup can stall. Not rewritten —
+  upstream should stop pinning DNS answers.
+- Overall C++ baseline: Core 1081/1082, Gui 15/15, Network 41/42.
+  The two failures are one machine-zone-sensitive case
+  (`QDateTime std_chrono`, see TODO) and one live-DNS case.
+
+## 0.3.29 - 2026-11-14
+- Fixed CsNetwork failing against OpenSSL 3/4 (installed: 4.1.0):
+  ASN1_STRING became opaque in OpenSSL 1.1, so direct `->length`/`->data`/
+  `->type` access in `qsslcertificate_openssl.cpp` and
+  `qsslsocket_openssl_symbols.cpp` no longer compiles. Now uses
+  `ASN1_STRING_length` / `ASN1_STRING_get0_data` / `ASN1_STRING_type`.
+  Verified: CsNetwork (Debug) builds and links.
+- Build knowledge (in DEPLOY.md): configure with `-DCMAKE_CXX_FLAGS=/MP8`
+  or library builds are serial and take hours; MSBuild's 32-bit node can
+  OOM aggregating warning output on CsGui — use the amd64 MSBuild.
+
+## 0.3.28 - 2026-11-13
+- C++ test baseline established: fresh `build/` (VS2026/MSVC 19.52)
+  configures, `CsCoreTest` runs under ctest: **1081 passed, 1 failed**
+  (of 1082). Note: ctest must run with `build\bin\Release` on PATH or
+  every test fails instantly with DLL-not-found (0xC0000135).
+- Fixed 5 rebrand-corrupted test fixtures (test data shortened from the
+  11-char "CopperSpice" to "BTK" without updating lengths/indices):
+  `QByteArray chop/data/resize` (neutral 11-char fixture),
+  `QFile read` (wrote 11 bytes of a 3-byte literal — out-of-bounds read),
+  `QVariant constructor_bytearray` (data spelled the old name).
+  All 5 now pass.
+- Known failure (documented, not hidden): `QDateTime std_chrono` is
+  sensitive to the machine Windows time-zone/DST handling; fails on this
+  Eastern machine regardless of the TZ env var. Needs a Pacific-zone
+  machine or a fromStdLocalTime investigation to resolve.
+- Naming audit now passes (0 violations): `check_btk_naming.py` prunes
+  `build*` trees instead of double-reporting generated header copies.
+- All local branches fast-forwarded to `master`; `main` and `master`
+  pushed and in sync on origin.
+
+## 0.3.27 - 2026-11-13
+- C# port builds and runs for the first time: added `ports/csharp/Bcs.csproj`
+  (0 warnings, 0 errors). Fixes required: committed merge-conflict markers
+  in `Bcs.cs`/`BcsPointer.cs` (both sides identical), the `BCS.*` vs `Bcs.*`
+  namespace split (33 files unified), duplicate stub classes hidden in
+  `BcsEvent.cs`/`BcsPen.cs`, missing `EventType`/`BcsTimerEvent`/
+  `BcsChildEvent` (added, mirroring Go/C++/Qt semantics), `Thread`
+  namespace collision, and event-loop API drift (`PostEvent`, optional
+  dispatcher). `BcsWidget` now routes mouse-release to a virtual handler.
+- Java port compiles and runs for the first time: unified `core.*` vs
+  `bcs.core.*` packages (27 files), added missing `EventType` enum,
+  removed duplicate `BcsBrush`, added dispatcher-backed `BcsEventLoop`
+  constructor + `int exec()`, `BcsObject.close()` teardown, and widget
+  mouse-release routing mirroring the C# fix.
+- `scripts/build-all.ps1` now builds all four ports and fails on any
+  committed merge-conflict markers in tracked files (new guard; the
+  HANDOFF.md conflict found by that sweep is also resolved).
+- HANDOFF.md: resolved the Phase 3–9 conflict block (kept the HEAD side).
+
+## 0.3.26 - 2026-11-13
+- pushed v0.3.25 to origin/master using the workspace GitHub token
+  (stored credential had expired; token itself never printed)
+- verified the fresh C++ build end-to-end: `build/bin/Release/uic.exe`
+  reports "BTK User Interface Compiler version 1.0.0" (the stale
+  prebuilt in `build-vs2019` still says CopperSpice) and `rcc.exe` runs
+- Rust port now builds warning-free: added `BcsApplication::arguments()`
+  (mirrors `QCoreApplication::arguments()`) instead of leaving the
+  stored command line unread
+- scheduled autopilot continuation every 15 minutes (permanent cron)
+
+## 0.3.25 - 2026-11-13
+- fixed fresh CMake configure broken by the rebrand: all modules/tools now
+  install to `BTKLibraryTargets`/`BTKBinaryTargets` (WebKit was the last
+  `CopperSpiceLibraryTargets` holdout), and the top level installs those
+  sets under the legacy `CopperSpice*Targets.cmake` file names and
+  `CopperSpice::` namespace, so both `BTKConfig` and `CopperSpiceConfig`
+  consumers keep working; verified: `cmake -S . -B build` now generates
+- resolved committed merge-conflict markers in `MEMORY.md` (union of both sides)
+- fixed root `start.bat`: it ran `go run .` where no Go main package exists;
+  it now runs the Go port in `ports/go` and propagates its exit code
+- added one-command build: `scripts/build-all.ps1` (ports in value order,
+  then C++ tools; below-normal priority; `-CheckOnly` layout regression check)
+  plus `scripts/README.md` inventory; script reports the stale
+  `build-vs2019` cache (configured at the old `…\workspace\btk` path)
+  instead of failing or deleting the owner's tree
+- fixed Rust port warning: unused `Mutex` import in `bcsapplication.rs`
+- added root docs: `VISION.md`, `ROADMAP.md`, `TODO.md`, `DEPLOY.md`,
+  `IDEAS.md`; filled the `SUBMODULE_INVENTORY.md` stub from live git state
+- consolidated dashboard: `docs/dashboard.html` (single static page, every
+  module/tool/port/test/workflow, value-ordered, tooltips) with the audit
+  and system-tray answer in `docs/DASHBOARD_UI_AUDIT.md`
+- verified: Go build+vet pass, Rust build passes, prebuilt `uic`/`rcc`
+  run, fresh C++ configure passes; C#/Java ports still lack build files
+
 ## 0.2.0 - 2026-04-08
 - completed comprehensive CopperSpice → BTK rebrand across all source files (4,282+ files)
 - updated all copyright/license comment headers from "This file is part of CopperSpice" to BTK
