@@ -156,3 +156,16 @@ This repository is in active development. The codebase contains mature subsystem
 ### License
 
 BTK is released under the GNU Lesser General Public License version 2.1.
+
+## Split-off projects (2026-12-16)
+
+Under Robert's split-by-idea direction (generic, standalone,
+minimal-assumption subprojects), the multi-user input ownership
+primitives were split out of BTK into their own repository. The
+code remains in this tree too; the new home is where the idea
+develops from here.
+
+- **OmniInput** — https://github.com/robertpelloni/omniinput —
+  `src/core/kernel/btkinputowner.*` and `btkfocustoken.*` (the
+  ownership/focus-token vocabulary; arbitration is its stated
+  next step, not existing code).
